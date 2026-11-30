@@ -39,7 +39,14 @@ button{font-family:inherit;color:inherit}
 .lv{background:rgba(255,216,107,.15);color:var(--gold);border-radius:8px;padding:1px 6px;font-size:.7rem;margin-left:4px}
 .buy{width:118px;flex:none;border:1px solid var(--line);border-radius:12px;padding:8px 4px;background:rgba(0,0,0,.35);color:var(--muted);cursor:pointer;touch-action:manipulation}
 .buy b{display:block;font-size:.95rem}.buy small{font-size:.68rem}
-.buy.can{background:linear-gradient(135deg,var(--accent),var(--pink));color:#fff;border-color:transparent}
+.buy.can{background:linear-gradient(135deg,var(--accent),var(--pink));color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(var(--rgb),.22)}
+.buy{transition:transform .14s ease,filter .14s ease,box-shadow .14s ease,background .14s ease}
+.buy:active{transform:scale(.94);filter:brightness(1.2)}
+.buy.purchased{animation:buyPop .34s ease}
+@keyframes buyPop{0%{transform:scale(1)}45%{transform:scale(1.07);filter:brightness(1.35)}100%{transform:scale(1)}}
+.row.quest-done{animation:questDone .45s ease;border-color:var(--gold)}
+@keyframes questDone{0%{transform:scale(1)}45%{transform:scale(1.025);box-shadow:0 0 18px rgba(255,216,107,.25)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .lock{opacity:.6}
 .more{text-align:center;font-size:.78rem;color:var(--muted);margin:4px 0 10px}
 #reset{display:block;margin:10px auto;background:none;border:0;color:var(--muted);font-size:.8rem;padding:8px;cursor:pointer}
@@ -107,7 +114,9 @@ html.app textarea{-webkit-user-select:text;user-select:text}
  <h3>Настройки</h3>
  <b style="font-size:.9rem">Цвет интерфейса</b>
  <div class="sk" id="sk"></div>
-  <div class="set"><div><b>Режим приложения</b><small>Не выделяется текст, нет обновления свайпом вниз и меню по долгому нажатию</small></div><button class="sw" id="asw" type="button"></button></div>
+  <div class="set"><div><b>Анимации</b><small>Эффекты нажатий и покупок</small></div><button class="sw on" id="animSw" type="button"></button></div>
+ <div class="set"><div><b>Всплывающие числа</b><small>Показывать награду за тап</small></div><button class="sw on" id="popSw" type="button"></button></div>
+ <div class="set"><div><b>Режим приложения</b><small>Не выделяется текст, нет обновления свайпом вниз и меню по долгому нажатию</small></div><button class="sw" id="asw" type="button"></button></div>
  <div class="set col"><b>Музыка</b><small>Начнёт играть после первого нажатия</small><input id="mv" type="range" min="0" max="100"></div>
  <div class="set col"><b>Звуки нажатий</b><input id="sv" type="range" min="0" max="100"></div>
  <b style="font-size:.9rem;display:block;margin-top:6px">Облако (Google)</b>
@@ -145,12 +154,16 @@ function fmt(n){n=Math.floor(n);const T=[[1e18,"квнтлн"],[1e15,"квдрл
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function blank(){const o={score:0,taps:0,total:0,won:false,won2:false,lv:{},q:null};U.forEach(u=>o.lv[u[0]]=0);return o}
 function checkQ(){
- if(s.q&&s.q.d===today())return;
+ const now=Date.now();
+ if(s.q&&s.q.resetAt&&now<s.q.resetAt&&Array.isArray(s.q.items)&&s.q.items.length===5)return;
  const t=Math.max(0,Math.min(16,Math.floor(Math.log10(s.total+10))-1)),R=Math.max(50,Math.round(1.5*Math.pow(10,t)));
- s.q={d:today(),taps:0,earned:0,bought:0,items:[
-  {k:"taps",tg:40+30*t,rw:R,done:false},
-  {k:"earned",tg:Math.max(100,5*Math.pow(10,t)),rw:2*R,done:false},
-  {k:"bought",tg:3+t,rw:Math.round(1.5*R),done:false}]};
+ s.q={startedAt:now,resetAt:now+5*60*60*1000,taps:0,earned:0,bought:0,seconds:0,combo:0,items:[
+  {k:"taps",tg:50+35*t,rw:R,done:false},
+  {k:"earned",tg:Math.max(150,8*Math.pow(10,t)),rw:2*R,done:false},
+  {k:"bought",tg:4+t,rw:Math.round(1.5*R),done:false},
+  {k:"seconds",tg:90+15*t,rw:2*R,done:false},
+  {k:"combo",tg:40+20*t,rw:3*R,done:false}
+ ]};
 }
 function loadP(id){
  const d=lsGet("tapalka-v2-"+id);s=blank();
@@ -179,12 +192,12 @@ const rows={};
 U.forEach(u=>{
  const r=document.createElement("div");r.className="row";
  r.innerHTML='<div class="ic">'+u[2]+'</div><div class="t"></div><button class="buy" type="button" data-own="1"></button>';
- r.querySelector("button").addEventListener("click",()=>{const pl=plan(u);if(pl.ok){s.score-=pl.c;s.lv[u[0]]+=pl.n;s.q.bought+=pl.n;snd("buy");refresh();save()}else snd("no")});
+ r.querySelector("button").addEventListener("click",()=>{const pl=plan(u);if(pl.ok){s.score-=pl.c;s.lv[u[0]]+=pl.n;s.q.bought+=pl.n;snd("buy");if(S.anim!==false){const b=rows[u[0]].querySelector("button");b.classList.remove("purchased");void b.offsetWidth;b.classList.add("purchased")}refresh();save()}else snd("no")});
  $("shop").appendChild(r);rows[u[0]]=r;
 });
 // --- задания
-const QT={taps:["👆","Сделай тапов: "],earned:["💰","Заработай за день: "],bought:["🛒","Купи улучшений: "]};
-const qrows=[0,1,2].map(i=>{
+const QT={taps:["👆","Сделай тапов: "],earned:["💰","Заработай за 5 часов: "],bought:["🛒","Купи улучшений: "],seconds:["⏳","Проведи в игре секунд: "],combo:["⚡","Набери комбо: "]};
+const qrows=[0,1,2,3,4].map(i=>{
  const r=document.createElement("div");r.className="row";
  r.innerHTML='<div class="ic"></div><div class="t"></div><button class="buy" type="button" data-own="1"></button>';
  r.querySelector("button").addEventListener("click",()=>{
@@ -193,6 +206,7 @@ const qrows=[0,1,2].map(i=>{
  });
  $("ql").appendChild(r);return r;
 });
+function questTimer(ts){let ms=Math.max(0,ts-Date.now()),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")}
 function refresh(){
  checkQ();
  $("score").textContent=fmt(s.score);$("pt").textContent=fmt(tapPower());$("ps").textContent=fmt(perSec());
@@ -211,11 +225,13 @@ function refresh(){
  $("lk").style.display=lockedShown?"":"none";
  $("more").textContent=hidden?"И ещё "+hidden+" секретных улучшений…":"";
  $("pbtn").textContent="👤 "+P.list.find(x=>x.id===P.cur).name;
- $("qd").textContent="Задания обновляются каждый день. Чем ближе миллиард, тем они сложнее, а награды больше.";
+ $("qd").textContent="Пять заданий обновляются каждые 5 часов. До обновления: "+questTimer(s.q.resetAt)+". Чем ближе миллиард, тем они сложнее, а награды больше.";
  s.q.items.forEach((it,i)=>{
   const r=qrows[i],v=Math.min(s.q[it.k],it.tg),ready=!it.done&&v>=it.tg;
   r.querySelector(".ic").textContent=QT[it.k][0];
-  r.querySelector(".t").innerHTML="<b>"+QT[it.k][1]+fmt(it.tg)+"</b><small>"+fmt(v)+" / "+fmt(it.tg)+'</small><div class="bar2"><div style="width:'+(v/it.tg*100)+'%"></div></div>';
+  const qtitle=QT[it.k][1];
+  r.querySelector(".t").innerHTML="<b>"+qtitle+fmt(it.tg)+"</b><small>"+fmt(v)+" / "+fmt(it.tg)+'</small><div class="bar2"><div style="width:'+(v/it.tg*100)+'%"></div></div>';
+  r.classList.toggle("quest-done",it.done);
   const b=r.querySelector("button");b.className="buy"+(ready?" can":"");
   b.innerHTML=it.done?"<b>Готово ✓</b>":"<b>+"+fmt(it.rw)+"</b><small>"+(ready?"забрать":"награда")+"</small>";
  });
@@ -257,13 +273,14 @@ $("tabs").addEventListener("click",e=>{const t=e.target.dataset.t;if(!t)return;
  $("up").style.display=t==="up"?"":"none";$("qs").style.display=t==="qs"?"":"none";$("lb").style.display=t==="lb"?"":"none";if(t==="lb")lbOpen();$("mul").style.visibility=t==="up"?"visible":"hidden"});
 $("mul").addEventListener("click",e=>{const m=e.target.dataset.m;if(m===undefined)return;mult=+m;
  [...$("mul").children].forEach(b=>b.classList.toggle("on",b.dataset.m===m));refresh()});
-function pop(e,g){const p=document.createElement("span");p.className="pop";p.textContent="+"+(g<10?String(Math.round(g*10)/10):fmt(g));
+function pop(e,g){if(S&&S.pop===false)return;const p=document.createElement("span");p.className="pop";p.textContent="+"+(g<10?String(Math.round(g*10)/10):fmt(g));
  p.style.left=e.clientX+"px";p.style.top=(e.clientY-20)+"px";document.body.appendChild(p);p.addEventListener("animationend",()=>p.remove())}
 $("tap").addEventListener("pointerdown",e=>{e.preventDefault();const g=tapPower()*comboHit();addPts(g);s.taps++;s.q.taps++;pop(e,g);snd("tap");refresh()});
 document.addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat&&e.target.tagName!=="INPUT"){e.preventDefault();addPts(tapPower()*comboHit());s.taps++;s.q.taps++;snd("tap");refresh()}});
 $("win").addEventListener("click",()=>$("win").style.display="none");
 arm($("reset"),"Сбросить прогресс",()=>{s=blank();checkQ();save();refresh()});
-setInterval(()=>{addPts(perSec());refresh()},1000);
+setInterval(()=>{addPts(perSec());s.q.seconds=(s.q.seconds||0)+1;refresh()},1000);
+setInterval(()=>{if($("qs").style.display!=="none")$("qd").textContent="Пять заданий обновляются каждые 5 часов. До обновления: "+questTimer(s.q.resetAt)+". Чем ближе миллиард, тем они сложнее, а награды больше."},250);
 setInterval(save,10000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 window.addEventListener("pagehide",save);
@@ -281,8 +298,8 @@ const SK={
  teal:{n:"Бирюзовый",bg:"#062b2b",card:"#0b4141",card2:"#082f32",g1:"#116565",g2:"#087c78",panel:"rgba(17,101,101,.35)",line:"rgba(75,230,210,.35)",accent:"#20c9b8",pink:"#20c9b8",t1:"#aafff3",t2:"#20c9b8",t3:"#087d78",rgb:"32,201,184",muted:"#91d5cd"},
 
  blackYellow:{n:"Чёрный / жёлтый",bg:"#090909",card:"#202020",card2:"#151515",g1:"#303030",g2:"#171717",panel:"rgba(65,65,65,.4)",line:"rgba(255,214,45,.35)",accent:"#ffd629",pink:"#ffe878",t1:"#fff5a6",t2:"#ffd629",t3:"#bd8d00",rgb:"255,214,41",muted:"#bcb8a0"}
-};let S={skin:"purple",app:true,mv:35,sv:70,nick:""};
-{const d=lsGet("tapalka-settings");if(d){if(SK[d.skin])S.skin=d.skin;S.app=d.app!==false;if(d.mv!=null)S.mv=+d.mv;if(d.sv!=null)S.sv=+d.sv;if(typeof d.nick==="string")S.nick=d.nick.slice(0,16)}}
+};let S={skin:"purple",app:true,mv:35,sv:70,nick:"",anim:true,pop:true};
+{const d=lsGet("tapalka-settings");if(d){if(SK[d.skin])S.skin=d.skin;S.app=d.app!==false;if(d.mv!=null)S.mv=+d.mv;if(d.sv!=null)S.sv=+d.sv;if(typeof d.nick==="string")S.nick=d.nick.slice(0,16);S.anim=d.anim!==false;S.pop=d.pop!==false}}
 function applyS(){
  const r=document.documentElement,k=SK[S.skin];r.classList.add("nozoom");
  Object.keys(k).forEach(a=>{if(a!=="n")r.style.setProperty("--"+a,k[a])});
@@ -300,10 +317,13 @@ function renderS(){
  });
  $("mv").value=S.mv;$("sv").value=S.sv;
 $("asw").className="sw"+(S.app?" on":"");
+ $("animSw").className="sw"+(S.anim?" on":"");$("popSw").className="sw"+(S.pop?" on":"");
 }
 $("sbtn").addEventListener("click",()=>{renderS();renderCloud();$("st").style.display="block"});
 $("sclose").addEventListener("click",()=>$("st").style.display="none");
 $("asw").addEventListener("click",()=>{S.app=!S.app;applyS();renderS()});
+$("animSw").addEventListener("click",()=>{S.anim=!S.anim;lsSet("tapalka-settings",S);renderS()});
+$("popSw").addEventListener("click",()=>{S.pop=!S.pop;lsSet("tapalka-settings",S);renderS()});
 document.addEventListener("contextmenu",e=>{if(S.app)e.preventDefault()});
 // --- звук (создаётся кодом, внешних файлов нет)
 const A={ctx:null};
@@ -476,6 +496,7 @@ function comboHit(){
 
  cb++;
  cbT=n;
+ if(s&&s.q)s.q.combo=Math.max(s.q.combo||0,cb);
 
  if(cb===40||cb===80||cb===120||cb===200||cb===400)snd("combo");
 
