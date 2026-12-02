@@ -83,6 +83,43 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 0}
 #cmbf{height:100%;width:0;background:var(--gold)}
 #bk{width:100%;margin-top:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:8px;color:var(--text);font-size:.8rem}
 html.app textarea{-webkit-user-select:text;user-select:text}
+
+/* Settings navigation and appearance page */
+#st .settings-box{position:relative;max-height:calc(100vh - 40px);overflow:hidden;display:flex;flex-direction:column;padding:14px}
+.settings-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-shrink:0}
+#st .settings-top h3{margin:0}
+.settings-close{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.08);color:var(--text);font-size:30px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .18s,transform .18s}
+.settings-close:active{transform:scale(.92);background:rgba(255,255,255,.16)}
+.settings-pages{position:relative;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.settings-page{display:none;opacity:0;transform:translateX(12px)}
+.settings-page.active{display:block;animation:settingsIn .24s ease both}
+.settings-page.leaving{animation:settingsOut .16s ease both}
+@keyframes settingsIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes settingsOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-10px)}}
+.settings-entry{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:14px 13px;margin:2px 0 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.055);color:var(--text);cursor:pointer;transition:transform .18s,background .18s}
+.settings-entry:active{transform:scale(.985);background:rgba(255,255,255,.1)}
+.settings-entry span:first-child{display:flex;flex-direction:column;gap:3px}
+.settings-entry small{font-size:.75rem;color:var(--muted)}
+.entry-arrow{font-size:28px;color:var(--muted);line-height:1}
+.appearance-back{border:0;background:none;color:var(--text);font:700 .9rem system-ui;padding:4px 0 14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.appearance-back:first-letter{font-size:24px}
+.settings-label{font-size:.9rem;display:block;margin-bottom:4px}
+/* Audio manager */
+.audio-intro{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045)}
+.audio-intro small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+.audio-status{font-size:.72rem;color:var(--muted);text-align:right;max-width:110px}
+.audio-card{padding:12px;margin:0 0 9px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.045)}
+.audio-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.audio-card-title{font-weight:750;font-size:.9rem}
+.audio-card-desc{font-size:.73rem;color:var(--muted);margin-top:2px;line-height:1.35}
+.audio-file-name{font-size:.72rem;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.audio-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.audio-actions button{flex:1;min-width:88px;border:1px solid var(--line);border-radius:10px;padding:8px 9px;background:rgba(0,0,0,.25);color:var(--text);font-weight:650;font-size:.76rem;cursor:pointer}
+.audio-actions button.primary{background:linear-gradient(135deg,var(--accent),var(--pink));border-color:transparent;color:#fff}
+.audio-actions button:disabled{opacity:.4;cursor:default}
+.audio-file-input{display:none}
+.audio-note{font-size:.72rem;color:var(--muted);line-height:1.45;margin:10px 2px 2px}
+@media(prefers-reduced-motion:reduce){.settings-page.active,.settings-page.leaving{animation:none}.settings-close,.settings-entry{transition:none}}
 </style>
 </head>
 <body>
@@ -110,24 +147,41 @@ html.app textarea{-webkit-user-select:text;user-select:text}
  <p class="note">Профили и сохранения хранятся в браузере этого телефона. Вход через Google и облачные сохранения требуют отдельного сервера, пока их тут нет.</p>
  <button class="buy" id="pclose" type="button" style="width:100%;margin-top:10px">Закрыть</button>
 </div></div>
-<div id="st"><div class="box">
- <h3>Настройки</h3>
- <b style="font-size:.9rem">Цвет интерфейса</b>
- <div class="sk" id="sk"></div>
-  <div class="set"><div><b>Анимации</b><small>Эффекты нажатий и покупок</small></div><button class="sw on" id="animSw" type="button"></button></div>
- <div class="set"><div><b>Всплывающие числа</b><small>Показывать награду за тап</small></div><button class="sw on" id="popSw" type="button"></button></div>
- <div class="set"><div><b>Режим приложения</b><small>Не выделяется текст, нет обновления свайпом вниз и меню по долгому нажатию</small></div><button class="sw" id="asw" type="button"></button></div>
- <div class="set col"><b>Музыка</b><small>Начнёт играть после первого нажатия</small><input id="mv" type="range" min="0" max="100"></div>
- <div class="set col"><b>Звуки нажатий</b><input id="sv" type="range" min="0" max="100"></div>
- <b style="font-size:.9rem;display:block;margin-top:6px">Облако (Google)</b>
- <div class="qd" id="cs" style="margin:6px 0"></div>
- <button class="buy can" id="gbtn" type="button" style="width:100%">Войти через Google</button>
- <div class="pr"><button class="buy" id="gsync" type="button" style="display:none">Синхронизировать</button><button class="buy" id="gout" type="button" style="display:none">Выйти</button></div>
- <b style="font-size:.9rem;display:block;margin-top:14px">Код сохранения</b>
- <textarea id="bk" rows="3" placeholder="Сюда вставь код, чтобы загрузить прогресс"></textarea>
- <div class="pr" style="margin-top:6px"><button class="buy" id="bexp" type="button">Получить код</button><button class="buy" id="bimp" type="button">Загрузить код</button></div>
- <div class="qd" id="bmsg"></div>
- <button class="buy" id="sclose" type="button" style="width:100%;margin-top:10px">Закрыть</button>
+<div id="st"><div class="box settings-box">
+ <div class="settings-top"><h3 id="settingsTitle">Настройки</h3><button class="settings-close" id="sclose" type="button" aria-label="Закрыть настройки">×</button></div>
+ <div class="settings-pages">
+  <section class="settings-page active" id="settingsMain">
+   <button class="settings-entry" id="appearanceOpen" type="button"><span><b>Внешний вид</b><small>Цвета, анимации и эффекты</small></span><span class="entry-arrow">›</span></button>
+   <button class="settings-entry" id="audioOpen" type="button"><span><b>Аудио</b><small>Громкость, музыка и свои игровые звуки</small></span><span class="entry-arrow">›</span></button>
+   <div class="set"><div><b>Режим приложения</b><small>Не выделяется текст, нет обновления свайпом вниз и меню по долгому нажатию</small></div><button class="sw" id="asw" type="button"></button></div>
+   <b style="font-size:.9rem;display:block;margin-top:14px">Облако (Google)</b>
+   <div class="qd" id="cs" style="margin:6px 0"></div>
+   <button class="buy can" id="gbtn" type="button" style="width:100%">Войти через Google</button>
+   <div class="pr"><button class="buy" id="gsync" type="button" style="display:none">Синхронизировать</button><button class="buy" id="gout" type="button" style="display:none">Выйти</button></div>
+   <b style="font-size:.9rem;display:block;margin-top:14px">Код сохранения</b>
+   <textarea id="bk" rows="3" placeholder="Сюда вставь код, чтобы загрузить прогресс"></textarea>
+   <div class="pr" style="margin-top:6px"><button class="buy" id="bexp" type="button">Получить код</button><button class="buy" id="bimp" type="button">Загрузить код</button></div>
+   <div class="qd" id="bmsg"></div>
+  </section>
+  <section class="settings-page" id="settingsAppearance">
+   <button class="appearance-back" id="appearanceBack" type="button">‹ <span>Настройки</span></button>
+   <b class="settings-label">Цвет интерфейса</b>
+   <div class="sk" id="sk"></div>
+   <div class="set"><div><b>Анимации</b><small>Эффекты нажатий и покупок</small></div><button class="sw on" id="animSw" type="button"></button></div>
+   <div class="set"><div><b>Всплывающие числа</b><small>Показывать награду за тап</small></div><button class="sw on" id="popSw" type="button"></button></div>
+  </section>
+  <section class="settings-page" id="settingsAudio">
+   <button class="appearance-back" id="audioBack" type="button">‹ <span>Настройки</span></button>
+   <div class="audio-intro"><div><b>Аудиоменеджер</b><small>Настраивай звуки игры и загружай свои файлы</small></div><span class="audio-status" id="audioStatus">Загрузка…</span></div>
+   <div class="set col"><b>Громкость фоновой музыки</b><input id="mv" type="range" min="0" max="100"><small>Отдельно регулирует музыку, не затрагивая звуковые эффекты</small></div>
+   <div class="set col"><b>Громкость эффектов</b><input id="sv" type="range" min="0" max="100"><small>Тап, покупки, награды и интерфейс</small></div>
+   <div class="set"><div><b>Фоновая музыка</b><small>Разрешить воспроизведение музыки</small></div><button class="sw on" id="musicSw" type="button"></button></div>
+   <div class="set"><div><b>Звуковые эффекты</b><small>Разрешить игровые звуки</small></div><button class="sw on" id="sfxSw" type="button"></button></div>
+   <b class="settings-label" style="margin-top:14px">Звуки игры</b>
+   <div id="audioSlots"></div>
+   <p class="audio-note">Поддерживаются распространённые аудиоформаты браузера (например, MP3, WAV, OGG, M4A). Загруженные файлы хранятся на этом устройстве отдельно от игрового прогресса. Максимальный размер одного файла — 30 МБ.</p>
+  </section>
+ </div>
 </div></div>
 <div id="win">Ты заработал 1 млрд кублей и прошёл игру! 🎉<br>Можно играть дальше (нажми, чтобы закрыть)</div>
 <script src="firebase-config.js"></script>
@@ -297,9 +351,17 @@ const SK={
 
  teal:{n:"Бирюзовый",bg:"#062b2b",card:"#0b4141",card2:"#082f32",g1:"#116565",g2:"#087c78",panel:"rgba(17,101,101,.35)",line:"rgba(75,230,210,.35)",accent:"#20c9b8",pink:"#20c9b8",t1:"#aafff3",t2:"#20c9b8",t3:"#087d78",rgb:"32,201,184",muted:"#91d5cd"},
 
- blackYellow:{n:"Чёрный / жёлтый",bg:"#090909",card:"#202020",card2:"#151515",g1:"#303030",g2:"#171717",panel:"rgba(65,65,65,.4)",line:"rgba(255,214,45,.35)",accent:"#ffd629",pink:"#ffe878",t1:"#fff5a6",t2:"#ffd629",t3:"#bd8d00",rgb:"255,214,41",muted:"#bcb8a0"}
-};let S={skin:"purple",app:true,mv:35,sv:70,nick:"",anim:true,pop:true};
-{const d=lsGet("tapalka-settings");if(d){if(SK[d.skin])S.skin=d.skin;S.app=d.app!==false;if(d.mv!=null)S.mv=+d.mv;if(d.sv!=null)S.sv=+d.sv;if(typeof d.nick==="string")S.nick=d.nick.slice(0,16);S.anim=d.anim!==false;S.pop=d.pop!==false}}
+ blackYellow:{n:"Чёрный / жёлтый",bg:"#090909",card:"#202020",card2:"#151515",g1:"#303030",g2:"#171717",panel:"rgba(65,65,65,.4)",line:"rgba(255,214,45,.35)",accent:"#ffd629",pink:"#ffe878",t1:"#fff5a6",t2:"#ffd629",t3:"#bd8d00",rgb:"255,214,41",muted:"#bcb8a0"},
+
+ cosmos:{n:"Космос",bg:"#100b1f",card:"#211638",card2:"#181027",g1:"#39245e",g2:"#4b234b",panel:"rgba(83,59,125,.36)",line:"rgba(183,151,255,.34)",accent:"#b69aff",pink:"#ed8acb",t1:"#e1d2ff",t2:"#9b72ef",t3:"#6542b5",rgb:"182,154,255",muted:"#b8a9d4"},
+ ocean:{n:"Океан",bg:"#071a24",card:"#103343",card2:"#0b2734",g1:"#15536a",g2:"#12665f",panel:"rgba(24,104,123,.34)",line:"rgba(66,214,197,.34)",accent:"#42d6c5",pink:"#70bfff",t1:"#b9fff4",t2:"#36c9bb",t3:"#087b83",rgb:"66,214,197",muted:"#9bc9cf"},
+ sunset:{n:"Закат",bg:"#21101d",card:"#3a1b32",card2:"#2b1427",g1:"#71304f",g2:"#63351f",panel:"rgba(126,57,91,.34)",line:"rgba(255,122,168,.34)",accent:"#ff7aa8",pink:"#ffb36b",t1:"#ffd0df",t2:"#f45d9a",t3:"#a83270",rgb:"255,122,168",muted:"#d7a1b7"},
+
+ coffee:{n:"Карамель",bg:"#1b120d",card:"#352219",card2:"#26180f",g1:"#65402a",g2:"#5b3822",panel:"rgba(116,75,46,.34)",line:"rgba(224,173,117,.34)",accent:"#d99a58",pink:"#f0c58d",t1:"#ffe0b8",t2:"#c98242",t3:"#81502c",rgb:"217,154,88",muted:"#cdb095"},
+ acid:{n:"Лайм",bg:"#10150a",card:"#202b12",card2:"#171f0d",g1:"#3d5117",g2:"#273d13",panel:"rgba(93,125,30,.34)",line:"rgba(190,235,75,.34)",accent:"#c3ed3a",pink:"#e5ff75",t1:"#f2ffb5",t2:"#b7e52d",t3:"#668c16",rgb:"195,237,58",muted:"#b8c994"},
+ slate:{n:"Сланец",bg:"#10171b",card:"#202e35",card2:"#172329",g1:"#354c56",g2:"#293d47",panel:"rgba(74,101,113,.36)",line:"rgba(177,202,211,.32)",accent:"#a9c3cc",pink:"#d5e1e4",t1:"#f0fbff",t2:"#9bbbc5",t3:"#567985",rgb:"169,195,204",muted:"#a9bbc1"}
+};let S={skin:"purple",app:true,mv:35,sv:70,nick:"",anim:true,pop:true,musicOn:true,sfxOn:true};
+{const d=lsGet("tapalka-settings");if(d){if(SK[d.skin])S.skin=d.skin;S.app=d.app!==false;if(d.mv!=null)S.mv=+d.mv;if(d.sv!=null)S.sv=+d.sv;if(typeof d.nick==="string")S.nick=d.nick.slice(0,16);S.anim=d.anim!==false;S.pop=d.pop!==false;S.musicOn=d.musicOn!==false;S.sfxOn=d.sfxOn!==false}}
 function applyS(){
  const r=document.documentElement,k=SK[S.skin];r.classList.add("nozoom");
  Object.keys(k).forEach(a=>{if(a!=="n")r.style.setProperty("--"+a,k[a])});
@@ -316,20 +378,175 @@ function renderS(){
   b.addEventListener("click",()=>{S.skin=id;applyS();renderS()});L.appendChild(b);
  });
  $("mv").value=S.mv;$("sv").value=S.sv;
-$("asw").className="sw"+(S.app?" on":"");
+ $("asw").className="sw"+(S.app?" on":"");
  $("animSw").className="sw"+(S.anim?" on":"");$("popSw").className="sw"+(S.pop?" on":"");
+ $("musicSw").className="sw"+(S.musicOn?" on":"");$("sfxSw").className="sw"+(S.sfxOn?" on":"");
 }
-$("sbtn").addEventListener("click",()=>{renderS();renderCloud();$("st").style.display="block"});
-$("sclose").addEventListener("click",()=>$("st").style.display="none");
+function showSettingsPage(page){
+ const pages={main:$("settingsMain"),appearance:$("settingsAppearance"),audio:$("settingsAudio")};
+ const titles={main:"Настройки",appearance:"Внешний вид",audio:"Аудио"};
+ Object.keys(pages).forEach(key=>{
+  const active=key===page,el=pages[key];
+  el.classList.remove("active","leaving");el.style.display=active?"block":"none";
+  if(active)el.classList.add("active");
+ });
+ $("settingsTitle").textContent=titles[page]||titles.main;
+}
+$("sbtn").addEventListener("click",()=>{renderS();renderCloud();showSettingsPage("main");$("st").style.display="block"});
+$("appearanceOpen").addEventListener("click",()=>{showSettingsPage("appearance")});
+$("appearanceBack").addEventListener("click",()=>{showSettingsPage("main")});
+$("audioOpen").addEventListener("click",()=>{showSettingsPage("audio");renderAudioSlots()});
+$("audioBack").addEventListener("click",()=>{showSettingsPage("main")});
+$("sclose").addEventListener("click",()=>{stopAudioPreview();$("st").style.display="none"});
+$("st").addEventListener("click",e=>{if(e.target===$("st")){stopAudioPreview();$("st").style.display="none"}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("st").style.display==="block"){stopAudioPreview();$("st").style.display="none"}});
 $("asw").addEventListener("click",()=>{S.app=!S.app;applyS();renderS()});
 $("animSw").addEventListener("click",()=>{S.anim=!S.anim;lsSet("tapalka-settings",S);renderS()});
 $("popSw").addEventListener("click",()=>{S.pop=!S.pop;lsSet("tapalka-settings",S);renderS()});
 document.addEventListener("contextmenu",e=>{if(S.app)e.preventDefault()});
-// --- звук (создаётся кодом, внешних файлов нет)
-const A={ctx:null};
+// --- аудиосистема и пользовательские звуки
+const A={ctx:null,custom:Object.create(null),musicEl:null,musicSrc:null,previewEl:null,previewKey:null};
+const AUDIO_SLOTS=[
+ {key:"tap",title:"Нажатие TAP",desc:"Звук при нажатии большой кнопки"},
+ {key:"buy",title:"Покупка / улучшение",desc:"Покупка улучшений в магазине"},
+ {key:"claim",title:"Получение награды",desc:"Получение награды за задание"},
+ {key:"no",title:"Недостаточно средств",desc:"Когда не хватает кублей на покупку"},
+ {key:"combo",title:"Комбо",desc:"Звук достижения комбо"},
+ {key:"ui",title:"Интерфейс",desc:"Нажатия на кнопки и переключатели"},
+ {key:"music",title:"Фоновая музыка",desc:"Твоя музыка будет играть по кругу"}
+];
+const AUDIO_DB_NAME="tapalka-audio",AUDIO_DB_VERSION=1;
+let audioDbPromise=null;
+function openAudioDB(){
+ if(!window.indexedDB)return Promise.reject(new Error("IndexedDB недоступен"));
+ if(audioDbPromise)return audioDbPromise;
+ audioDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(AUDIO_DB_NAME,AUDIO_DB_VERSION);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("files"))db.createObjectStore("files")};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>{audioDbPromise=null;reject(req.error||new Error("Не удалось открыть хранилище аудио"))};
+ });
+ return audioDbPromise;
+}
+async function audioDBGet(key){
+ const db=await openAudioDB();
+ return new Promise((resolve,reject)=>{const tx=db.transaction("files","readonly"),req=tx.objectStore("files").get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error||new Error("Не удалось прочитать звук"))});
+}
+async function audioDBPut(key,value){
+ const db=await openAudioDB();
+ return new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put(value,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("Не удалось сохранить звук"));tx.onabort=()=>reject(tx.error||new Error("Сохранение аудио отменено"))});
+}
+async function audioDBDelete(key){
+ const db=await openAudioDB();
+ return new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("Не удалось удалить звук"));tx.onabort=()=>reject(tx.error||new Error("Удаление аудио отменено"))});
+}
+function setAudioURL(key,blob){
+ if(A.previewKey===key)stopAudioPreview();
+ if(A.custom[key])URL.revokeObjectURL(A.custom[key]);
+ A.custom[key]=URL.createObjectURL(blob);
+ if(key==="music"&&A.musicEl){A.musicEl.pause();A.musicEl=null;A.musicSrc=null}
+}
+function audioSlotName(key){return AUDIO_SLOTS.find(x=>x.key===key)?.title||key}
+function renderAudioSlots(){
+ const root=$("audioSlots");if(!root)return;root.innerHTML="";
+ AUDIO_SLOTS.forEach(slot=>{
+  const card=document.createElement("div");card.className="audio-card";card.dataset.slot=slot.key;
+  card.innerHTML='<div class="audio-card-top"><div><div class="audio-card-title"></div><div class="audio-card-desc"></div></div></div><div class="audio-file-name"></div><div class="audio-actions"><button type="button" class="primary" data-action="upload" data-own="1">＋ Загрузить файл</button><button type="button" data-action="preview" data-own="1">▶ Прослушать</button><button type="button" data-action="reset" data-own="1">Сбросить</button></div><input class="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.webm,.opus">';
+  card.querySelector(".audio-card-title").textContent=slot.title;
+  card.querySelector(".audio-card-desc").textContent=slot.desc;
+  card.querySelector("input").setAttribute("aria-label","Выбрать аудиофайл: "+slot.title);
+  root.appendChild(card);updateAudioSlot(slot.key);
+ });
+}
+function updateAudioSlot(key){
+ const card=$("audioSlots")?.querySelector('[data-slot="'+key+'"]');if(!card)return;
+ const file=A.fileInfo&&A.fileInfo[key];
+ card.querySelector(".audio-file-name").textContent=file?"Загружено: "+file.name:"Используется стандартный звук игры";
+ card.querySelector('[data-action="reset"]').disabled=!file;
+ card.querySelector('[data-action="preview"]').textContent=key==="music"?"▶ Прослушать":"▶ Проверить звук";
+}
+async function restoreAudioFiles(){
+ A.fileInfo=Object.create(null);
+ try{
+  for(const slot of AUDIO_SLOTS){
+   const rec=await audioDBGet(slot.key);
+   if(rec&&rec.blob instanceof Blob){A.fileInfo[slot.key]={name:rec.name||"Аудиофайл",type:rec.type||rec.blob.type||""};setAudioURL(slot.key,rec.blob)}
+  }
+  $("audioStatus").textContent=Object.keys(A.fileInfo).length?"Свои звуки загружены":"Стандартные звуки";
+ }catch(e){
+  console.warn("Audio storage:",e);
+  $("audioStatus").textContent="Хранилище недоступно";
+ }
+ renderAudioSlots();
+}
+async function saveAudioFile(key,file){
+ if(!file)return;
+ const looksAudio=(file.type&&file.type.startsWith("audio/"))||/\.(mp3|wav|ogg|m4a|aac|webm|opus|flac)$/i.test(file.name||"");
+ if(!looksAudio){$("audioStatus").textContent="Выбери аудиофайл";return}
+ if(file.size>30*1024*1024){$("audioStatus").textContent="Файл больше 30 МБ";return}
+ try{
+  await audioDBPut(key,{blob:file,name:file.name||"Аудиофайл",type:file.type||"",size:file.size,updated:Date.now()});
+  if(!A.fileInfo)A.fileInfo=Object.create(null);
+  A.fileInfo[key]={name:file.name||"Аудиофайл",type:file.type||""};
+  setAudioURL(key,file);
+  updateAudioSlot(key);
+  $("audioStatus").textContent="Файл сохранён на устройстве";
+  if(key==="music")syncMusicPlayback();
+ }catch(e){
+  console.error("Audio file save:",e);
+  $("audioStatus").textContent="Не удалось сохранить файл";
+ }
+}
+async function removeAudioFile(key){
+ try{
+  await audioDBDelete(key);
+  if(A.previewKey===key)stopAudioPreview();
+  if(A.custom[key]){URL.revokeObjectURL(A.custom[key]);delete A.custom[key]}
+  if(A.fileInfo)delete A.fileInfo[key];
+  if(key==="music"&&A.musicEl){A.musicEl.pause();A.musicEl=null;A.musicSrc=null}
+  updateAudioSlot(key);
+  $("audioStatus").textContent="Стандартный звук восстановлен";
+ }catch(e){console.error("Audio file remove:",e);$("audioStatus").textContent="Не удалось удалить файл"}
+}
+function stopAudioPreview(){
+ if(!A.previewEl)return;
+ const wasMusic=A.previewKey==="music";
+ A.previewEl.pause();A.previewEl.currentTime=0;A.previewEl=null;A.previewKey=null;
+ if(wasMusic)syncMusicPlayback();
+}
+function previewAudio(key){
+ stopAudioPreview();
+ if(key==="music"){
+  const url=A.custom.music;
+  if(url){
+   if(A.musicEl)A.musicEl.pause();
+   const el=new Audio(url);el.loop=false;el.volume=S.musicOn?Math.max(0,Math.min(1,S.mv/100)):0;A.previewEl=el;A.previewKey="music";
+   el.addEventListener("ended",()=>{if(A.previewEl===el){A.previewEl=null;A.previewKey=null;syncMusicPlayback()}},{once:true});
+   el.play().catch(()=>{$("audioStatus").textContent="Формат файла не поддерживается"});
+  }else{$("audioStatus").textContent="Встроенная музыка включится после нажатия в игре";audioInit();syncMusicPlayback()}
+  return;
+ }
+ if(A.custom[key]){
+  const el=new Audio(A.custom[key]);el.volume=S.sfxOn?Math.max(0,Math.min(1,S.sv/100)):0;A.previewEl=el;A.previewKey=key;
+  el.addEventListener("ended",()=>{if(A.previewEl===el){A.previewEl=null;A.previewKey=null}},{once:true});
+  el.play().catch(()=>{$("audioStatus").textContent="Формат файла не поддерживается"});
+ }else snd(key);
+}
+$("audioSlots").addEventListener("click",e=>{
+ const btn=e.target.closest("button[data-action]");if(!btn)return;
+ const card=btn.closest("[data-slot]"),key=card&&card.dataset.slot;if(!key)return;
+ if(btn.dataset.action==="upload")card.querySelector("input[type=file]").click();
+ else if(btn.dataset.action==="preview")previewAudio(key);
+ else if(btn.dataset.action==="reset")removeAudioFile(key);
+});
+$("audioSlots").addEventListener("change",e=>{
+ const input=e.target.closest("input[type=file]");if(!input)return;
+ const card=input.closest("[data-slot]");if(card&&input.files&&input.files[0])saveAudioFile(card.dataset.slot,input.files[0]);
+ input.value="";
+});
 const mHz=m=>440*Math.pow(2,(m-69)/12);
 function audioInit(){
- if(A.ctx){if(A.ctx.state==="suspended"&&!document.hidden)A.ctx.resume();return}
+ if(A.ctx){if(A.ctx.state==="suspended"&&!document.hidden)A.ctx.resume();syncMusicPlayback();return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  const x=A.ctx=new C(),comp=x.createDynamicsCompressor();
  comp.connect(x.destination);
@@ -340,12 +557,21 @@ function audioInit(){
  const D=x.createDelay(1),fb=x.createGain(),lp=x.createBiquadFilter();
  D.delayTime.value=.46;fb.gain.value=.4;lp.type="lowpass";lp.frequency.value=1500;
  A.mel.connect(D);D.connect(lp);lp.connect(fb);fb.connect(D);lp.connect(A.mb);
- applyVol();musicTick();
+ applyVol();musicTick();syncMusicPlayback();
+}
+function syncMusicPlayback(){
+ if(!A.custom.music){if(A.musicEl){A.musicEl.pause();A.musicEl=null;A.musicSrc=null}return}
+ if(!A.musicEl||A.musicSrc!==A.custom.music){if(A.musicEl)A.musicEl.pause();A.musicEl=new Audio(A.custom.music);A.musicEl.loop=true;A.musicSrc=A.custom.music}
+ const vol=S.musicOn?Math.max(0,Math.min(1,S.mv/100)):0;
+ A.musicEl.volume=vol;
+ if(vol>0&&!document.hidden)A.musicEl.play().catch(()=>{});else A.musicEl.pause();
 }
 function applyVol(){
- if(!A.ctx)return;const t=A.ctx.currentTime;
- A.sg.gain.setTargetAtTime(Math.pow(S.sv/100,1.5),t,.05);
- A.mg.gain.setTargetAtTime(Math.pow(S.mv/100,1.5)*1.2,t,.05);
+ if(A.ctx){const t=A.ctx.currentTime;
+  A.sg.gain.setTargetAtTime(S.sfxOn?Math.pow(S.sv/100,1.5):0,t,.05);
+  A.mg.gain.setTargetAtTime(S.musicOn?Math.pow(S.mv/100,1.5)*1.2:0,t,.05);
+ }
+ syncMusicPlayback();
 }
 function voice(f,t,dur,type,gain,dest,atk,cut){
  const x=A.ctx,o=x.createOscillator(),g=x.createGain(),lp=x.createBiquadFilter();
@@ -361,56 +587,41 @@ function ping(m,v,d,t0){
 }
 function keyboardTap(){
  const x=A.ctx,t=x.currentTime;
-
  // Мягкий звук самого переключателя
  voice(520,t,.045,"triangle",.16,A.sg,.001,3200);
  voice(780,t+.002,.035,"sine",.055,A.sg,.001,3800);
-
  // Короткий сухой щелчок
- const len=Math.floor(x.sampleRate*.018);
- const b=x.createBuffer(1,len,x.sampleRate);
- const data=b.getChannelData(0);
-
- for(let i=0;i<len;i++){
-  data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
- }
-
- const src=x.createBufferSource();
- src.buffer=b;
-
- const bp=x.createBiquadFilter();
- bp.type="bandpass";
- bp.frequency.value=1900;
- bp.Q.value=.8;
-
- const g=x.createGain();
- g.gain.setValueAtTime(.0001,t);
- g.gain.linearRampToValueAtTime(.10,t+.001);
- g.gain.exponentialRampToValueAtTime(.0001,t+.018);
-
- src.connect(bp);
- bp.connect(g);
- g.connect(A.sg);
-
- src.start(t);
- src.stop(t+.02);
+ const len=Math.floor(x.sampleRate*.018),b=x.createBuffer(1,len,x.sampleRate),data=b.getChannelData(0);
+ for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+ const src=x.createBufferSource();src.buffer=b;
+ const bp=x.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1900;bp.Q.value=.8;
+ const g=x.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.10,t+.001);g.gain.exponentialRampToValueAtTime(.0001,t+.018);
+ src.connect(bp);bp.connect(g);g.connect(A.sg);src.start(t);src.stop(t+.02);
 }
-const PS=[72,74,76,79,81,84];let lastN=0,lastT=0;
+function playCustomEffect(key){
+ if(!S.sfxOn||!A.custom[key])return false;
+ const el=new Audio(A.custom[key]);el.volume=Math.max(0,Math.min(1,S.sv/100));
+ el.play().catch(e=>console.warn("Custom sound playback:",e));
+ return true;
+}
+let lastT=0;
 function snd(k){
  audioInit();if(!A.ctx||A.ctx.state!=="running")return;
  if(k==="tap"||k==="ui"){const n=performance.now();if(n-lastT<30)return;lastT=n}
+ if(!S.sfxOn||S.sv<=0)return;
+ if(playCustomEffect(k))return;
  if(k==="tap")keyboardTap();else if(k==="ui")ping(79,.45,.22);
  else if(k==="buy")[72,76,79,84].forEach((m,i)=>ping(m,.9,.5,i*.07));
  else if(k==="claim")[72,76,79,84,88].forEach((m,i)=>ping(m,.9,.7,i*.08));
  else if(k==="no")ping(55,.8,.25);
  else if(k==="combo")[79,84].forEach((m,i)=>ping(m,.8,.35,i*.06));
 }
-// фоновая музыка: плавные аккорды и редкие нежные нотки с эхом
+// Стандартная фоновая музыка; пользовательский трек заменяет её.
 const CH=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,59]],ME=[67,69,72,74,76,79,81,84];
 let mStep=0;
 function musicTick(){
  const x=A.ctx;
- if(x.state==="running"){
+ if(x.state==="running"&&!A.custom.music&&S.musicOn&&S.mv>0){
   const t=x.currentTime+.05;
   if(mStep%8===0)CH[(mStep/8)%4].forEach((m,i)=>voice(mHz(m),t+i*.15,7,"sine",.22,A.mb,1.8,900));
   if(Math.random()<.6)voice(mHz(ME[Math.floor(Math.random()*ME.length)]),t,1.8,"triangle",.1,A.mel,.03,2200);
@@ -420,10 +631,12 @@ function musicTick(){
 }
 document.addEventListener("pointerdown",audioInit);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&b.id!=="tap"&&!b.dataset.own)snd("ui")});
-document.addEventListener("visibilitychange",()=>{if(!A.ctx)return;if(document.hidden)A.ctx.suspend();else A.ctx.resume()});
-$("mv").addEventListener("input",e=>{S.mv=+e.target.value;audioInit();applyVol();lsSet("tapalka-settings",S)});
-$("sv").addEventListener("input",e=>{S.sv=+e.target.value;audioInit();applyVol();lsSet("tapalka-settings",S)});
+document.addEventListener("visibilitychange",()=>{if(!A.ctx)return;if(document.hidden){stopAudioPreview();A.ctx.suspend();if(A.musicEl)A.musicEl.pause()}else{A.ctx.resume();syncMusicPlayback()}});
+$("mv").addEventListener("input",e=>{S.mv=+e.target.value;applyVol();lsSet("tapalka-settings",S)});
+$("sv").addEventListener("input",e=>{S.sv=+e.target.value;applyVol();lsSet("tapalka-settings",S)});
 $("sv").addEventListener("change",()=>snd("tap"));
+$("musicSw").addEventListener("click",()=>{S.musicOn=!S.musicOn;lsSet("tapalka-settings",S);applyVol();renderS()});
+$("sfxSw").addEventListener("click",()=>{S.sfxOn=!S.sfxOn;lsSet("tapalka-settings",S);applyVol();renderS()});
 // --- онлайн-лидерборд (Firebase). Настройки лежат в firebase-config.js
 const FB_CONFIG=(window.FB_CONFIG&&window.FB_CONFIG.apiKey&&!/ВСТАВЬ/.test(window.FB_CONFIG.apiKey))?window.FB_CONFIG:null;
 const FBV="10.14.1";
@@ -549,40 +762,130 @@ function renderCloud(){
  $("gbtn").style.display=g?"none":"";$("gout").style.display=g?"":"none";$("gsync").style.display=g?"":"none";
  $("cs").textContent=!FB_CONFIG?"Облако не подключено.":(g?"Вход выполнен: "+(u.email||"Google")+". Прогресс сохраняется в облако.":"Войди через Google, чтобы прогресс не терялся при удалении и обновлении.");
 }
+
+
 async function cloudSync(){
  if(CL.busy||!FB_CONFIG)return;
+
  try{
   if(!await lbInit())return;
-  const u=LB.auth.currentUser;if(!u||u.isAnonymous)return;
+
+  const u=LB.auth.currentUser;
+  if(!u||u.isAnonymous)return;
+
   CL.busy=true;
-  const m=LB.m,ref=m.doc(LB.db,"saves",u.uid),d=await m.getDoc(ref);
-  if(d.exists()){try{mergeIn(JSON.parse(d.data().data))}catch(e){}}
-  await m.setDoc(ref,{data:JSON.stringify(packAll()),t:m.serverTimestamp()});
-  CL.last=Date.now();$("cs").textContent="Синхронизировано в "+new Date().toLocaleTimeString().slice(0,5);
- }catch(e){$("cs").textContent="Ошибка облака ("+((e&&e.code)||"нет сети")+")"}
- finally{CL.busy=false}
+
+  const m=LB.m;
+  const ref=m.doc(LB.db,"saves",u.uid);
+  const d=await m.getDoc(ref);
+
+  const RESET_VERSION=3;
+
+  // Сначала сохраняем локальный прогресс
+  save();
+
+  // Получаем облачное сохранение
+  if(d.exists()&&d.data().data){
+   let cloudSave;
+
+   try{
+    cloudSave=JSON.parse(d.data().data);
+   }catch(e){
+    $("cs").textContent="Ошибка: облачное сохранение повреждено";
+    return;
+   }
+
+   // Объединяем локальные и облачные данные
+   mergeIn(cloudSave);
+  }
+
+  // Записываем объединённое сохранение в облако
+  await m.setDoc(ref,{
+   data:JSON.stringify(packAll()),
+   resetVersion:RESET_VERSION,
+   t:m.serverTimestamp()
+  });
+
+  // Обновляем версию только после успешной синхронизации
+  localStorage.setItem(
+   "tapalka-reset-version",
+   String(RESET_VERSION)
+  );
+
+  CL.last=Date.now();
+
+  $("cs").textContent=
+   "Синхронизировано в "+
+   new Date().toLocaleTimeString().slice(0,5);
+
+ }catch(e){
+  $("cs").textContent=
+   "Ошибка облака ("+((e&&e.code)||"нет сети")+")";
+ }
+ finally{
+  CL.busy=false;
+ }
 }
+
 async function gSignIn(){
  try{
   $("cs").textContent="Вход…";
-  if(!await lbInit()){$("cs").textContent="Firebase не подключён.";return}
+  if(!await lbInit()){
+   $("cs").textContent="Firebase не подключён.";
+   return;
+  }
+
   const au=LB.au,auth=LB.auth,cu=auth.currentUser;
   let cred=null;
-  if(isNative()){const r=await Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();cred=au.GoogleAuthProvider.credential(r.credential.idToken)}
-  try{
-   if(cred){if(cu&&cu.isAnonymous)await au.linkWithCredential(cu,cred);else await au.signInWithCredential(auth,cred)}
-   else{const p=new au.GoogleAuthProvider();if(cu&&cu.isAnonymous)await au.linkWithPopup(cu,p);else await au.signInWithPopup(auth,p)}
-  }catch(e){
-   if(e&&e.code==="auth/credential-already-in-use"){await au.signInWithCredential(auth,cred||au.GoogleAuthProvider.credentialFromError(e))}
-   else throw e;
+
+  if(isNative()){
+   const r=await Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+   cred=au.GoogleAuthProvider.credential(r.credential.idToken);
   }
-  LB.uid=auth.currentUser.uid;LB.srv=null;LB.name=null;
-  await cloudSync();renderCloud();lbSubmit(true);
+
+  try{
+   if(cred){
+    if(cu&&cu.isAnonymous)await au.linkWithCredential(cu,cred);
+    else await au.signInWithCredential(auth,cred);
+   }else{
+    const p=new au.GoogleAuthProvider();
+    if(cu&&cu.isAnonymous)await au.linkWithPopup(cu,p);
+    else await au.signInWithPopup(auth,p);
+   }
+  }catch(e){
+   if(e&&e.code==="auth/credential-already-in-use"){
+    await au.signInWithCredential(
+     auth,
+     cred||au.GoogleAuthProvider.credentialFromError(e)
+    );
+   }else{
+    throw e;
+   }
+  }
+
+  LB.uid=auth.currentUser.uid;
+  LB.srv=null;
+  LB.name=null;
+
+  $("cs").textContent="Google: вход успешен";
+
+  renderCloud();
+  lbSubmit(true);
+
+  // Синхронизация запускается отдельно и не блокирует вход
+  cloudSync().catch(e=>{
+   console.error("CloudSync error:",e);
+  });
+
  }catch(e){
   const c=String((e&&e.code)||"");
-  $("cs").textContent=/not-supported|popup|web-storage/.test(c)?"В этой версии вход через Google недоступен. Используй код сохранения ниже.":"Не удалось войти ("+(c||String((e&&e.message)||"ошибка").slice(0,50))+")";
+  $("cs").textContent=
+   /not-supported|popup|web-storage/.test(c)
+   ?"В этой версии вход через Google недоступен. Используй код сохранения ниже."
+   :"Не удалось войти ("+(c||String((e&&e.message)||"ошибка").slice(0,50))+")";
  }
 }
+
 async function gOut(){
  try{
   if(LB.ready){
@@ -610,6 +913,7 @@ $("bimp").addEventListener("click",()=>{
 setInterval(()=>{const u=LB.ready&&LB.auth.currentUser;if(u&&!u.isAnonymous&&Date.now()-CL.last>90000)cloudSync()},30000);
 setTimeout(async()=>{try{if(await lbInit()){renderCloud();cloudSync()}}catch(e){}},1500);
 applyS();
+restoreAudioFiles();
 refresh();
 </script>
 </body>
